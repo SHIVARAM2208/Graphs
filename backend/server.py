@@ -106,6 +106,11 @@ async def optimize_route(request: RouteRequest):
         # Extract corridor
         corridor_graph = route_optimizer.extract_corridor(graph, start_node, end_node, corridor_width=5)
         
+        # If corridor is empty or too small, use full graph
+        if len(corridor_graph.nodes()) < 2:
+            logger.warning(f"Corridor too small ({len(corridor_graph.nodes())} nodes), using full graph")
+            corridor_graph = graph
+        
         # Get historical traffic patterns
         historical_traffic = data_module.get_historical_traffic()
         
