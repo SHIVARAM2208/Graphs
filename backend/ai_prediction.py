@@ -172,8 +172,9 @@ class AIPredictionModule:
             degree = graph.degree(node)
             
             # Normalized features
+            max_degree = max(dict(graph.degree()).values()) if len(graph.nodes()) > 0 else 1
             feature_vec = [
-                degree / max(dict(graph.degree()).values(), 1),  # Normalized degree
+                degree / max(max_degree, 1),  # Normalized degree
                 node_data.get('x', 0) / 360.0,  # Normalized longitude
                 node_data.get('y', 0) / 180.0,  # Normalized latitude
                 0.5,  # Default traffic (can be updated with real data)
