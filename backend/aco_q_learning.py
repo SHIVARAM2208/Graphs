@@ -60,6 +60,11 @@ class ACOQLearning:
         if best_path is None:
             # Fallback to shortest path
             try:
+                # Verify nodes are in graph
+                if start not in graph or end not in graph:
+                    logger.warning(f"Start or end node not in graph")
+                    return [], float('inf')
+                
                 best_path = nx.shortest_path(graph, start, end, weight='length')
                 best_cost = self._calculate_path_cost(graph, best_path, congestion_scores, importance_scores, vehicle_type)
             except nx.NetworkXNoPath:
