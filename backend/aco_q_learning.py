@@ -62,7 +62,7 @@ class ACOQLearning:
             try:
                 # Verify nodes are in graph
                 if start not in graph or end not in graph:
-                    logger.warning(f"Start or end node not in graph")
+                    logger.warning("Start or end node not in graph")
                     return [], float('inf')
                 
                 best_path = nx.shortest_path(graph, start, end, weight='length')
