@@ -80,9 +80,19 @@ class AIPredictionModule:
     def predict_spatial_congestion_gat(self, graph: nx.Graph, node_features: np.ndarray) -> Dict[int, float]:
         """Predict congestion propagation using GAT"""
         try:
+            # Handle empty graph
+            if len(graph.nodes()) == 0:
+                logger.warning("Empty graph for GAT prediction")
+                return {}
+            
             # Convert networkx graph to PyTorch Geometric format
             edge_index = self._graph_to_edge_index(graph)
             x = torch.FloatTensor(node_features)
+            
+            # Skip if no edges (GAT needs edges)
+            if edge_index.size(1) == 0:
+                logger.warning("No edges for GAT, using fallback")
+                return {node: 0.5 for node in graph.nodes()}
             
             with torch.no_grad():
                 predictions = self.gat_model(x, edge_index)
