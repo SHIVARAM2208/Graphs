@@ -16,19 +16,27 @@ class RouteOptimizerModule:
                         corridor_width: int = 3) -> nx.Graph:
         """Extract relevant corridor subgraph between start and end"""
         try:
-            # Find multiple shortest paths to define corridor
-            all_simple_paths = list(nx.all_simple_paths(graph, start_node, end_node, cutoff=corridor_width * 2))
+            # Verify nodes exist in graph
+            if start_node not in graph or end_node not in graph:
+                logger.warning(f"Start or end node not in graph, using full graph")
+                return graph
             
-            # Collect all nodes in these paths
-            corridor_nodes = set()
-            for path in all_simple_paths[:10]:  # Limit to first 10 paths
-                corridor_nodes.update(path)
+            # Try to find shortest path first
+            try:
+                shortest_path = nx.shortest_path(graph, start_node, end_node, weight='length')
+                corridor_nodes = set(shortest_path)
+            except nx.NetworkXNoPath:
+                logger.warning(f"No path between {start_node} and {end_node}, using radius search")
+                # Use ego graph as fallback
+                start_ego = nx.ego_graph(graph, start_node, radius=corridor_width)
+                end_ego = nx.ego_graph(graph, end_node, radius=corridor_width)
+                corridor_nodes = set(start_ego.nodes()) | set(end_ego.nodes())
             
-            # Add neighboring nodes to widen corridor
+            # Expand corridor by adding neighbors
             extended_nodes = set(corridor_nodes)
             for node in corridor_nodes:
                 neighbors = list(graph.neighbors(node))
-                extended_nodes.update(neighbors[:corridor_width])
+                extended_nodes.update(neighbors[:corridor_width * 2])
             
             # Create subgraph
             corridor_graph = graph.subgraph(extended_nodes).copy()
