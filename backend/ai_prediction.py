@@ -111,8 +111,18 @@ class AIPredictionModule:
     def score_infrastructure_importance_graphsage(self, graph: nx.Graph, node_features: np.ndarray, vehicle_type: str) -> Dict[int, float]:
         """Score road importance for emergency vehicles using GraphSAGE"""
         try:
+            # Handle empty graph
+            if len(graph.nodes()) == 0:
+                logger.warning("Empty graph for GraphSAGE scoring")
+                return {}
+            
             edge_index = self._graph_to_edge_index(graph)
             x = torch.FloatTensor(node_features)
+            
+            # Skip if no edges
+            if edge_index.size(1) == 0:
+                logger.warning("No edges for GraphSAGE, using fallback")
+                return {node: 0.5 for node in graph.nodes()}
             
             with torch.no_grad():
                 importance_scores = self.graphsage_model(x, edge_index)
